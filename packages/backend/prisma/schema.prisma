@@ -1,0 +1,55 @@
+// This is your Prisma schema file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  fullName     String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(FEP)
+  status       AccountStatus @default(PENDING)
+  td           String
+  state        String
+  lga          String
+  ward         String
+  deviceId     String        @unique
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  enrollments  Enrollment[]
+}
+
+model Enrollment {
+  id               String   @id @default(uuid())
+  fepId            String
+  fep              User     @relation(fields: [fepId], references: [id])
+  td               String
+  state            String
+  lga              String
+  ward             String
+  deviceId         String
+  submissionDate   DateTime @db.Date
+  enrollmentFigure Int
+  issues           String?
+  receivedAt       DateTime @default(now())
+
+  @@unique([fepId, submissionDate])
+}
+
+enum Role {
+  ADMIN
+  FEP
+}
+
+enum AccountStatus {
+  PENDING
+  ACTIVE
+  DEACTIVATED
+}
